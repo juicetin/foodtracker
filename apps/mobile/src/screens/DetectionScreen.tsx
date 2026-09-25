@@ -6,7 +6,7 @@
  * first photo shown immediately, rest processed in background).
  */
 
-import React, {useCallback, useRef, useState, useMemo} from 'react';
+import React, {useCallback, useEffect, useRef, useState, useMemo} from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -21,8 +21,9 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 
+import type { RootStackParamList } from '../types';
 import { scanFood, getLastVlmSource } from '../services/vlm/vlmPipeline';
 import { geminiNanoService } from '../services/vlm/geminiNanoService';
 import { useDetectionStore } from '../store/useDetectionStore';
@@ -56,6 +57,7 @@ export function DetectionScreen() {
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const navigation = useNavigation();
+  const route = useRoute<RouteProp<RootStackParamList, 'Detection'>>();
   const [flowState, setFlowState] = useState<FlowState>('idle');
   const [error, setError] = useState<string | null>(null);
   const [analyzingPhotoUri, setAnalyzingPhotoUri] = useState<string | null>(null);
@@ -95,6 +97,61 @@ export function DetectionScreen() {
   } = useDetectionStore();
 
   const { logScanResult } = useFoodLogStore();
+
+  // -------------------------------------------------------------------------
+  // Auto-scan from route params (AddFoodScreen passes photoUris/source)
+  // -------------------------------------------------------------------------
+
+  const autoScanTriggered = useRef(false);
+
+  useEffect(() => {
+    if (autoScanTriggered.current) return;
+    const params = route.params;
+    if (!params) return;
+
+    if (params.photoUris?.length) {
+      autoScanTriggered.current = true;
+      scanFromUris(params.photoUris);
+    } else if (params.source === 'camera') {
+      autoScanTriggered.current = true;
+      pickAndScan('camera');
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function scanFromUris(uris: string[]) {
+    setError(null);
+    const firstUri = uris[0];
+
+    setAnalyzingPhotoUri(firstUri);
+    setFlowState('analyzing');
+    setAnalyzing(true);
+
+    if (uris.length > 1) {
+      setPendingPhotos(uris.length - 1, uris.length);
+    }
+
+    try {
+      const scanResult = await scanFood(firstUri);
+      setScanResult(scanResult);
+      setVlmSource(getLastVlmSource());
+      setRawOutput(geminiNanoService.getLastRawOutput());
+      setFlowState('results');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Analysis failed. Please try again.');
+      setFlowState('idle');
+      setAnalyzingPhotoUri(null);
+      setAnalyzing(false);
+      return;
+    } finally {
+      setAnalyzing(false);
+    }
+
+    if (uris.length > 1) {
+      backgroundProcessing.current = true;
+      processRemainingPhotos(uris.slice(1));
+    }
+  }
 
   // -------------------------------------------------------------------------
   // Photo selection + scanning

@@ -19,6 +19,18 @@ backend:
 metric:
   module: ./food_metric_bridge.py
 
+# Post-processing pipeline (transforms VLM output before scoring)
+# Uses recipe priors from KG to clamp implausible weights.
+# Set skip_postprocess: true in prompt JSON to disable per-prompt.
+postprocess:
+  module: ./food_postprocess.py
+
+# Static data directory (exported from KG via export_kg_data.py)
+data:
+  dir: ./data
+  recipe_priors: ./data/recipe_priors.json
+  caloric_density: ./data/caloric_density.json
+
 prompts:
   dir: ./prompts
   prompt_key: food_prompt

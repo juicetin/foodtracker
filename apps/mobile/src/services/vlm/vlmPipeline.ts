@@ -257,7 +257,7 @@ export async function scanFood(photoUri: string): Promise<ScanResult> {
     if (status === 'available') {
       vlmResult = await geminiNanoService.identify(photoUri);
       if (!vlmResult || vlmResult.dishes.length === 0) {
-        if (__DEV__) console.log('[scanFood] Gemini Nano returned empty dishes, using mock');
+        if (__DEV__) console.log('[scanFood] empty result → mock');
         isMock = true;
         mockReason = 'empty';
         vlmResult = getMockScanResult();

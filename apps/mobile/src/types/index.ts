@@ -2,7 +2,7 @@
 export type RootStackParamList = {
   Main: undefined;
   EntryDetail: { entryId: string };
-  Detection: undefined;
+  Detection: { photoUris?: string[]; source?: 'camera' | 'gallery' } | undefined;
   FoodSearch: undefined;
   BarcodeScan: undefined;
   Recipes: undefined;

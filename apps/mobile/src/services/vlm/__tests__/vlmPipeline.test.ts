@@ -65,7 +65,7 @@ const mockGetMock = getMockScanResult as jest.Mock;
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockGeminiModule.checkAvailability.mockResolvedValue('not_supported');
+  mockGeminiModule.checkAvailability.mockResolvedValue('unavailable');
   mockGeminiService.isAvailable.mockResolvedValue(false);
   mockGeminiService.identify.mockResolvedValue({ dishes: [] });
   mockGetKG.mockResolvedValue(null);
@@ -93,7 +93,7 @@ describe('Tier 0/1 routing', () => {
   });
 
   it('falls through to mock when checkAvailability returns "not_supported"', async () => {
-    mockGeminiModule.checkAvailability.mockResolvedValue('not_supported');
+    mockGeminiModule.checkAvailability.mockResolvedValue('unavailable');
 
     const result = await scanFood('file:///test.jpg');
 
@@ -240,7 +240,7 @@ describe('getLastVlmSource', () => {
   });
 
   it('returns "mock" when mock fallback is used', async () => {
-    mockGeminiModule.checkAvailability.mockResolvedValue('not_supported');
+    mockGeminiModule.checkAvailability.mockResolvedValue('unavailable');
 
     await scanFood('file:///test.jpg');
 
@@ -254,7 +254,7 @@ describe('getLastVlmSource', () => {
 
 describe('mockReason', () => {
   it('sets mockReason="unavailable" when not available', async () => {
-    mockGeminiModule.checkAvailability.mockResolvedValue('not_supported');
+    mockGeminiModule.checkAvailability.mockResolvedValue('unavailable');
 
     const result = await scanFood('file:///test.jpg');
 

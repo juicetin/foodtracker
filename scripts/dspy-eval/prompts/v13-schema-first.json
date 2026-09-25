@@ -4,7 +4,7 @@
   "date": "2026-03-29",
   "commit": null,
   "description": "S2: Put JSON schema and examples BEFORE the instruction. Small models may attend more to early tokens. Schema→examples→instruction ordering.",
-  "deployed": true,
+  "deployed": false,
   "grid_search_scores": {
     "S5_composite_avg": 0.577,
     "S5_dish_name_f1": 0.639,

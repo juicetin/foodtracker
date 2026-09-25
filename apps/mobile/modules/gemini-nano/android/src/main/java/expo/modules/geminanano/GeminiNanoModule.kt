@@ -126,11 +126,9 @@ class GeminiNanoModule : Module() {
 
                 val requestBuilder = GenerateContentRequest.Builder(ImagePart(bitmap), TextPart(prompt))
                 requestBuilder.temperature = 0.2f
-                // ML Kit Prompt API may hard-limit maxOutputTokens to 256 at runtime.
-                // We request 1024 optimistically — if rejected, the API clamps to its max.
-                // Multi-pass identification in geminiNanoService.ts is the robust solution
-                // regardless of this value.
-                requestBuilder.maxOutputTokens = 1024
+                // ML Kit Prompt API hard-limits maxOutputTokens to 256.
+                // Multi-pass identification in geminiNanoService.ts handles this constraint.
+                requestBuilder.maxOutputTokens = 256
                 requestBuilder.topK = 10
                 val request = requestBuilder.build()
 

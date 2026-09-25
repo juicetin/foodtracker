@@ -146,7 +146,7 @@ export default function AddFoodScreen() {
 
   // ── Action handlers ──
   function handleCameraPress() {
-    navigation.navigate('Detection');
+    navigation.navigate('Detection', { source: 'camera' });
   }
 
   function handleBarcodePress() {
@@ -168,12 +168,15 @@ export default function AddFoodScreen() {
   async function handleFromGallery() {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        quality: 0.8,
+        mediaTypes: ['images'],
+        quality: 0.9,
+        allowsMultipleSelection: true,
+        selectionLimit: 10,
       });
 
       if (!result.canceled && result.assets.length > 0) {
-        navigation.navigate('Detection');
+        const uris = result.assets.map((a) => a.uri);
+        navigation.navigate('Detection', { photoUris: uris, source: 'gallery' });
       }
     } catch {
       Alert.alert('Error', 'Could not open image gallery.');

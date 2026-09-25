@@ -12,8 +12,3 @@
 -keep class com.facebook.react.turbomodule.** { *; }
 
 # Add any project specific keep options here:
-
-# ML Kit GenAI (Gemini Nano)
--keep class com.google.mlkit.genai.** { *; }
--keep class com.google.android.gms.internal.mlkit_genai_common.** { *; }
--keep class com.google.android.gms.internal.mlkit_genai_prompt.** { *; }
