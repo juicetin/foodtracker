@@ -1,5 +1,6 @@
 apply plugin: 'com.android.library'
 apply plugin: 'org.jetbrains.kotlin.android'
+apply plugin: 'com.google.devtools.ksp'
 
 group = 'expo.modules.geminanano'
 version = '1.0.0'
@@ -26,7 +27,11 @@ android {
 dependencies {
   implementation project(':expo-modules-core')
   implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:${safeExtGet('kotlinVersion', '2.1.0')}"
-  implementation "com.google.mlkit:genai-prompt:1.0.0-beta1"
+  implementation "com.google.mlkit:genai-prompt:1.0.0-beta4"
+
+  // Structured Output API (genai-prompt beta3+, requires KSP 2.3.6+)
+  implementation "com.google.mlkit:genai-schema:1.0.0-alpha1"
+  ksp "com.google.mlkit:genai-schema-compiler:1.0.0-alpha1"
 }
 
 def safeExtGet(prop, fallback) {

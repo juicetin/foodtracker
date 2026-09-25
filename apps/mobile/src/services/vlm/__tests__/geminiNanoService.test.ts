@@ -198,6 +198,76 @@ describe('identify()', () => {
   });
 });
 
+describe('structured output path', () => {
+  const structuredJson = JSON.stringify({
+    dishes: [{ name: 'greek salad', cuisine: 'Greek', ingredients: [{ name: 'feta', amount_g: 50 }] }],
+  });
+
+  function enableStructured(): void {
+    mockModule.getModelInfo.mockResolvedValue(
+      JSON.stringify({
+        previewStatus: 'available',
+        stableStatus: 'available',
+        structuredOutput: true,
+        baseModel: 'nano-v4',
+        tokenLimit: 4096,
+      }),
+    );
+  }
+
+  it('uses identifyFoodStructured when device supports it', async () => {
+    enableStructured();
+    mockModule.identifyFoodStructured.mockResolvedValue(structuredJson);
+
+    const result = await geminiNanoService.identify('file:///photo.jpg');
+
+    expect(result.dishes).toHaveLength(1);
+    expect(result.dishes[0].name).toBe('greek salad');
+    expect(mockModule.identifyFoodStructured).toHaveBeenCalledTimes(1);
+    expect(mockModule.identifyFood).not.toHaveBeenCalled();
+  });
+
+  it('falls back to legacy path when structured returns ERROR', async () => {
+    enableStructured();
+    mockModule.identifyFoodStructured.mockResolvedValue('ERROR:GenAiException:code=-105:invalid value');
+    const legacy = JSON.stringify({
+      dishes: [{ name: 'ramen', cuisine: 'Japanese', ingredients: [{ name: 'noodles', amount_g: 200 }] }],
+    });
+    mockModule.identifyFood.mockResolvedValue(legacy);
+
+    const result = await geminiNanoService.identify('file:///photo.jpg');
+
+    expect(result.dishes).toHaveLength(1);
+    expect(result.dishes[0].name).toBe('ramen');
+    expect(mockModule.identifyFood).toHaveBeenCalledTimes(1);
+  });
+
+  it('falls back to legacy path when structured output unsupported', async () => {
+    mockModule.getModelInfo.mockResolvedValue(
+      JSON.stringify({ previewStatus: 'unavailable', stableStatus: 'available', structuredOutput: false, baseModel: 'nano-v2', tokenLimit: 4352 }),
+    );
+    const legacy = JSON.stringify({
+      dishes: [{ name: 'curry', cuisine: null, ingredients: [{ name: 'rice', amount_g: 150 }] }],
+    });
+    mockModule.identifyFood.mockResolvedValue(legacy);
+
+    const result = await geminiNanoService.identify('file:///photo.jpg');
+
+    expect(result.dishes[0].name).toBe('curry');
+    expect(mockModule.identifyFoodStructured).not.toHaveBeenCalled();
+  });
+
+  it('caches getModelInfo per session', async () => {
+    enableStructured();
+    mockModule.identifyFoodStructured.mockResolvedValue(structuredJson);
+
+    await geminiNanoService.identify('file:///photo.jpg');
+    await geminiNanoService.identify('file:///photo2.jpg');
+
+    expect(mockModule.getModelInfo).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('isAvailable()', () => {
   it('caches availability (calls native only once)', async () => {
     mockModule.checkAvailability.mockResolvedValue('available');

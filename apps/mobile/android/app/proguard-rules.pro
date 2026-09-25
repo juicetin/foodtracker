@@ -12,3 +12,9 @@
 -keep class com.facebook.react.turbomodule.** { *; }
 
 # Add any project specific keep options here:
+
+# ML Kit GenAI Structured Output — schema classes use reflection-based deserialization;
+# without keep rules release builds fail to parse responses (per ML Kit docs).
+-keep class expo.modules.geminanano.FoodIdentification { *; }
+-keep class expo.modules.geminanano.Dish { *; }
+-keep class expo.modules.geminanano.Ingredient { *; }

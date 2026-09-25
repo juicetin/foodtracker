@@ -116,6 +116,13 @@ export function salvageTruncatedJson(raw: string): string {
 // ---------------------------------------------------------------------------
 
 let _cachedAvailability: boolean | null = null;
+let _cachedModelInfo: {
+  previewStatus: string;
+  stableStatus: string;
+  structuredOutput: boolean;
+  baseModel: string | null;
+  tokenLimit: number | null;
+} | null = null;
 let _lastRawOutput: string | null = null;
 
 // ---------------------------------------------------------------------------
@@ -207,12 +214,37 @@ export const geminiNanoService = {
   /**
    * Identify food in a photo using Gemini Nano.
    *
-   * 1. Single call with FOOD_PROMPT (retries on transient errors).
-   * 2. If result is valid and complete → return it.
+   * 1. Structured Output path (genai-prompt beta3+, Nano v3/v4) — schema-guaranteed
+   *    JSON, single call. Preferred whenever the device supports it.
+   * 2. Legacy fallback: single call with FOOD_PROMPT (retries on transient errors).
    * 3. If truncated with 1 dish → salvage and return.
    * 4. If truncated with multiple dishes → multi-pass: discovery + per-dish detail.
    */
   async identify(photoUri: string, _userText?: string): Promise<VlmFoodResult> {
+    // --- Step 0: Structured output path (schema-guaranteed, no salvage needed) ---
+    if (await isStructuredOutputSupported()) {
+      const raw = await geminiNanoModule.identifyFoodStructured(photoUri, STRUCTURED_PROMPT);
+      if (!raw.startsWith('ERROR:')) {
+        _lastRawOutput = raw;
+        try {
+          const parsed = JSON.parse(raw) as VlmFoodResult;
+          if (parsed?.dishes?.length > 0) {
+            const allComplete = parsed.dishes.every(
+              (d) => d.name && Array.isArray(d.ingredients) && d.ingredients.length > 0,
+            );
+            if (allDishesComplete(parsed)) {
+              if (__DEV__) console.log(`[GeminiNano] Structured success: ${parsed.dishes.length} dish(es)`);
+              return parsed;
+            }
+          }
+        } catch (err) {
+          if (__DEV__) console.warn('[GeminiNano] Structured JSON parse failed:', (err as Error).message);
+        }
+      } else {
+        console.error('[GeminiNano] Structured path failed, falling back to legacy:', raw);
+      }
+    }
+
     // --- Step 1: Single call with retry ---
     const raw = await callWithRetry(photoUri, FOOD_PROMPT);
 
@@ -305,6 +337,44 @@ export const geminiNanoService = {
 
   _resetCache(): void {
     _cachedAvailability = null;
+    _cachedModelInfo = null;
     _lastRawOutput = null;
   },
 };
+
+// ---------------------------------------------------------------------------
+// Structured output support
+// ---------------------------------------------------------------------------
+
+const STRUCTURED_PROMPT =
+  'Identify all food dishes visible in this photo and list their ingredients ' +
+  'with estimated gram weights.';
+
+/**
+ * Check (cached per session) whether the device's Nano model supports the
+ * Structured Output API. Requires genai-prompt beta3+ and Nano v3+.
+ */
+async function isStructuredOutputSupported(): Promise<boolean> {
+  if (_cachedModelInfo !== null) return _cachedModelInfo.structuredOutput;
+  try {
+    const info = JSON.parse(await geminiNanoModule.getModelInfo());
+    _cachedModelInfo = info;
+  } catch (err) {
+    if (__DEV__) console.warn('[GeminiNano] getModelInfo failed:', (err as Error).message);
+    _cachedModelInfo = {
+      previewStatus: 'unavailable',
+      stableStatus: 'unavailable',
+      structuredOutput: false,
+      baseModel: null,
+      tokenLimit: null,
+    };
+  }
+  if (__DEV__) console.log('[GeminiNano] Model info:', _cachedModelInfo);
+  return _cachedModelInfo.structuredOutput;
+}
+
+function allDishesComplete(result: VlmFoodResult): boolean {
+  return result.dishes.every(
+    (d) => d.name && Array.isArray(d.ingredients) && d.ingredients.length > 0,
+  );
+}
