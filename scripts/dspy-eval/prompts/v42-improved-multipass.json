@@ -1,0 +1,13 @@
+{
+  "version": "v42",
+  "name": "improved-multipass",
+  "date": "2026-03-29",
+  "commit": null,
+  "description": "S6: Improved multi-pass with better discovery examples showing specific dish names from real cuisines. Detail prompt uses shorter ingredient names to improve calorie matching.",
+  "deployed": false,
+  "prompt_mode": "multi-pass",
+  "grid_search_scores": {},
+  "food_prompt": "JSON format: {\"dishes\":[{\"name\":string,\"ingredients\":[{\"name\":string,\"amount_g\":number}]}]}\n\nExamples:\nFried rice → {\"dishes\":[{\"name\":\"fried rice\",\"ingredients\":[{\"name\":\"rice\",\"amount_g\":250},{\"name\":\"chicken\",\"amount_g\":80},{\"name\":\"egg\",\"amount_g\":50},{\"name\":\"soy sauce\",\"amount_g\":20},{\"name\":\"sesame oil\",\"amount_g\":5},{\"name\":\"green onion\",\"amount_g\":10}]}]}\nRamen → {\"dishes\":[{\"name\":\"ramen\",\"ingredients\":[{\"name\":\"ramen noodles\",\"amount_g\":200},{\"name\":\"pork broth\",\"amount_g\":350},{\"name\":\"pork belly\",\"amount_g\":80},{\"name\":\"egg\",\"amount_g\":50},{\"name\":\"seaweed\",\"amount_g\":5},{\"name\":\"green onion\",\"amount_g\":10}]}]}\n\nLook at this food photo. Identify each dish and list ingredients with gram estimates. Return only valid JSON.",
+  "discovery_prompt": "JSON format: {\"dishes\":[\"dish name\"]}\n\nExamples:\nBreakfast → {\"dishes\":[\"scrambled eggs\",\"bacon\",\"toast\",\"hash browns\"]}\nIndian meal → {\"dishes\":[\"butter chicken\",\"dal\",\"rice\",\"naan\",\"raita\"]}\nKorean BBQ → {\"dishes\":[\"beef bulgogi\",\"kimchi\",\"rice\",\"japchae\",\"bean sprouts\"]}\nDim sum → {\"dishes\":[\"har gow\",\"siu mai\",\"char siu bao\",\"spring rolls\"]}\nSingle dish → {\"dishes\":[\"pad thai\"]}\n\nName every distinct dish in this photo. Use specific names (e.g. \"butter chicken\" not \"curry\"). Return only valid JSON.",
+  "dish_detail_prompt": "JSON format: {\"name\":string,\"ingredients\":[{\"name\":string,\"amount_g\":number}]}\n\nExample:\nFried rice → {\"name\":\"fried rice\",\"ingredients\":[{\"name\":\"rice\",\"amount_g\":200},{\"name\":\"chicken\",\"amount_g\":120},{\"name\":\"egg\",\"amount_g\":50},{\"name\":\"oil\",\"amount_g\":10},{\"name\":\"soy sauce\",\"amount_g\":20}]}\n\nTypical weights: rice/noodles ~200g, meat ~120g, vegetables ~80g, sauce ~30g, oil ~10g.\n\nFor \"{{dish_name}}\" in this photo, list its main ingredients with gram weights. Use simple names (rice, chicken, oil — not cooked jasmine rice, grilled chicken breast, extra virgin olive oil). Return only valid JSON."
+}

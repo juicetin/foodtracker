@@ -1,0 +1,10 @@
+{
+  "version": "v49",
+  "name": "prepared-foods",
+  "date": "2026-03-29",
+  "commit": null,
+  "description": "S7: Examples use prepared food names as ingredients (hummus, pita, falafel) instead of raw components (chickpeas, flour). This teaches the model to output at the 'nutrition label' level. Each ingredient should be something you'd find in a calorie database.",
+  "deployed": false,
+  "grid_search_scores": {},
+  "food_prompt": "JSON format: {\"dishes\":[{\"name\":string,\"ingredients\":[{\"name\":string,\"amount_g\":number}]}]}\n\nExamples:\nFried rice → {\"dishes\":[{\"name\":\"fried rice\",\"ingredients\":[{\"name\":\"rice\",\"amount_g\":250},{\"name\":\"chicken\",\"amount_g\":80},{\"name\":\"egg\",\"amount_g\":50},{\"name\":\"soy sauce\",\"amount_g\":20},{\"name\":\"oil\",\"amount_g\":10}]}]}\nRamen → {\"dishes\":[{\"name\":\"ramen\",\"ingredients\":[{\"name\":\"noodles\",\"amount_g\":200},{\"name\":\"broth\",\"amount_g\":350},{\"name\":\"pork\",\"amount_g\":80},{\"name\":\"egg\",\"amount_g\":50},{\"name\":\"seaweed\",\"amount_g\":5}]}]}\nMediterranean plate → {\"dishes\":[{\"name\":\"falafel plate\",\"ingredients\":[{\"name\":\"falafel\",\"amount_g\":120},{\"name\":\"hummus\",\"amount_g\":60},{\"name\":\"pita bread\",\"amount_g\":80},{\"name\":\"tahini\",\"amount_g\":20},{\"name\":\"salad\",\"amount_g\":40}]}]}\n\nTypical weights: rice/noodles ~200g, meat ~120g, broth ~300g, vegetables ~80g, sauce ~30g, oil ~10g.\n\nLook at this food photo. Identify each dish and list ingredients with gram estimates. Return only valid JSON."
+}

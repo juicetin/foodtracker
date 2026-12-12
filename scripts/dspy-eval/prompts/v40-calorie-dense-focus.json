@@ -1,0 +1,10 @@
+{
+  "version": "v40",
+  "name": "calorie-dense-focus",
+  "date": "2026-03-29",
+  "commit": null,
+  "description": "S6: Focus prompt on calorie-dense ingredients. Uses common prepared-food names in examples (not raw ingredients). Adds oil/butter/sauce examples since these are highest caloric density.",
+  "deployed": false,
+  "grid_search_scores": {},
+  "food_prompt": "JSON format: {\"dishes\":[{\"name\":string,\"ingredients\":[{\"name\":string,\"amount_g\":number}]}]}\n\nExamples:\nFried rice → {\"dishes\":[{\"name\":\"fried rice\",\"ingredients\":[{\"name\":\"rice\",\"amount_g\":250},{\"name\":\"chicken\",\"amount_g\":80},{\"name\":\"egg\",\"amount_g\":50},{\"name\":\"soy sauce\",\"amount_g\":20},{\"name\":\"cooking oil\",\"amount_g\":15},{\"name\":\"green onion\",\"amount_g\":10}]}]}\nCurry with rice → {\"dishes\":[{\"name\":\"chicken curry\",\"ingredients\":[{\"name\":\"chicken\",\"amount_g\":150},{\"name\":\"coconut milk\",\"amount_g\":100},{\"name\":\"onion\",\"amount_g\":40},{\"name\":\"cooking oil\",\"amount_g\":15},{\"name\":\"spices\",\"amount_g\":5}]},{\"name\":\"steamed rice\",\"ingredients\":[{\"name\":\"rice\",\"amount_g\":200}]}]}\nSalad → {\"dishes\":[{\"name\":\"greek salad\",\"ingredients\":[{\"name\":\"lettuce\",\"amount_g\":60},{\"name\":\"feta\",\"amount_g\":50},{\"name\":\"tomato\",\"amount_g\":40},{\"name\":\"olives\",\"amount_g\":25},{\"name\":\"olive oil\",\"amount_g\":15}]}]}\n\nTypical weights: rice/noodles ~200g, meat ~120g, vegetables ~80g, sauce ~30g, oil ~15g.\n\nIdentify each dish and list ingredients with gram weights. Focus on calorie-dense items (proteins, carbs, fats, oils). Use common food names. Return only valid JSON."
+}

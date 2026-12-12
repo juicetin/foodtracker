@@ -1,0 +1,10 @@
+{
+  "version": "v45",
+  "name": "ultra-simple",
+  "date": "2026-03-29",
+  "commit": null,
+  "description": "S7: Even simpler names — shortest possible ingredient names in examples. Test if extreme simplicity helps. Remove weight anchors to save tokens.",
+  "deployed": false,
+  "grid_search_scores": {},
+  "food_prompt": "JSON format: {\"dishes\":[{\"name\":string,\"ingredients\":[{\"name\":string,\"amount_g\":number}]}]}\n\nExamples:\nFried rice → {\"dishes\":[{\"name\":\"fried rice\",\"ingredients\":[{\"name\":\"rice\",\"amount_g\":250},{\"name\":\"chicken\",\"amount_g\":80},{\"name\":\"egg\",\"amount_g\":50},{\"name\":\"soy sauce\",\"amount_g\":20},{\"name\":\"oil\",\"amount_g\":10}]}]}\nRamen → {\"dishes\":[{\"name\":\"ramen\",\"ingredients\":[{\"name\":\"noodles\",\"amount_g\":200},{\"name\":\"broth\",\"amount_g\":350},{\"name\":\"pork\",\"amount_g\":80},{\"name\":\"egg\",\"amount_g\":50},{\"name\":\"seaweed\",\"amount_g\":5}]}]}\nSalad → {\"dishes\":[{\"name\":\"salad\",\"ingredients\":[{\"name\":\"lettuce\",\"amount_g\":60},{\"name\":\"feta\",\"amount_g\":50},{\"name\":\"tomato\",\"amount_g\":40},{\"name\":\"olives\",\"amount_g\":25},{\"name\":\"olive oil\",\"amount_g\":10}]}]}\n\nIdentify each dish and list ingredients with gram weights. Return only valid JSON."
+}

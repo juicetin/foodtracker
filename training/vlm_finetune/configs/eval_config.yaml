@@ -1,0 +1,27 @@
+# Gemma 3 4B eval configuration
+# Standalone config — does NOT modify the Gemini Nano eval pipeline
+
+dataset:
+  # Shared read-only references to the existing eval dataset
+  labels_dir: ../../scripts/dspy-eval/dataset
+  image_root: ../../testassets/real-food
+  image_key: image
+  ground_truth_key: dishes
+
+model:
+  model_id: google/gemma-3-4b-it
+  adapter_path: null          # set to LoRA adapter dir for fine-tuned eval
+  quantization: 4bit          # none, 4bit, 8bit
+  max_new_tokens: 512
+  temperature: 0.2
+  device: auto                # auto, cuda, cpu
+
+prompts_dir: ../prompts
+prompt_file: v43-simple-names.json
+prompt_key: food_prompt
+
+# Shared read-only references to the existing metric/postprocess
+metric_module: ../../scripts/dspy-eval/food_metric_bridge.py
+postprocess_module: ../../scripts/dspy-eval/food_postprocess.py
+
+output_dir: ../results

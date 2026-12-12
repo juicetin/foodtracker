@@ -1,0 +1,10 @@
+{
+  "version": "v48",
+  "name": "simple-4ex",
+  "date": "2026-03-29",
+  "commit": null,
+  "description": "S7: v43 simple names with 4 examples instead of 3 — adds a multi-dish example. Tests whether 4th example helps complex meals without exceeding 4K input token budget.",
+  "deployed": false,
+  "grid_search_scores": {},
+  "food_prompt": "JSON format: {\"dishes\":[{\"name\":string,\"ingredients\":[{\"name\":string,\"amount_g\":number}]}]}\n\nExamples:\nFried rice → {\"dishes\":[{\"name\":\"fried rice\",\"ingredients\":[{\"name\":\"rice\",\"amount_g\":250},{\"name\":\"chicken\",\"amount_g\":80},{\"name\":\"egg\",\"amount_g\":50},{\"name\":\"soy sauce\",\"amount_g\":20},{\"name\":\"oil\",\"amount_g\":10}]}]}\nRamen → {\"dishes\":[{\"name\":\"ramen\",\"ingredients\":[{\"name\":\"noodles\",\"amount_g\":200},{\"name\":\"broth\",\"amount_g\":350},{\"name\":\"pork\",\"amount_g\":80},{\"name\":\"egg\",\"amount_g\":50},{\"name\":\"seaweed\",\"amount_g\":5}]}]}\nSalad → {\"dishes\":[{\"name\":\"salad\",\"ingredients\":[{\"name\":\"lettuce\",\"amount_g\":60},{\"name\":\"feta\",\"amount_g\":50},{\"name\":\"tomato\",\"amount_g\":40},{\"name\":\"olives\",\"amount_g\":25},{\"name\":\"olive oil\",\"amount_g\":10}]}]}\nCurry + rice → {\"dishes\":[{\"name\":\"curry\",\"ingredients\":[{\"name\":\"chicken\",\"amount_g\":150},{\"name\":\"coconut milk\",\"amount_g\":100},{\"name\":\"onion\",\"amount_g\":40},{\"name\":\"oil\",\"amount_g\":15}]},{\"name\":\"rice\",\"ingredients\":[{\"name\":\"rice\",\"amount_g\":200}]}]}\n\nLook at this food photo. Identify each dish and list ingredients with gram estimates. Return only valid JSON."
+}

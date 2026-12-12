@@ -1,0 +1,10 @@
+{
+  "version": "v41",
+  "name": "multi-dish-example",
+  "date": "2026-03-29",
+  "commit": null,
+  "description": "S6: Replace salad example with multi-dish curry+rice to give model a pattern for multi-dish meals. Keep schema-first structure from v13.",
+  "deployed": false,
+  "grid_search_scores": {},
+  "food_prompt": "JSON format: {\"dishes\":[{\"name\":string,\"ingredients\":[{\"name\":string,\"amount_g\":number}]}]}\n\nExamples:\nFried rice → {\"dishes\":[{\"name\":\"fried rice\",\"ingredients\":[{\"name\":\"rice\",\"amount_g\":250},{\"name\":\"chicken\",\"amount_g\":80},{\"name\":\"egg\",\"amount_g\":50},{\"name\":\"soy sauce\",\"amount_g\":20},{\"name\":\"sesame oil\",\"amount_g\":5},{\"name\":\"green onion\",\"amount_g\":10}]}]}\nRamen → {\"dishes\":[{\"name\":\"ramen\",\"ingredients\":[{\"name\":\"ramen noodles\",\"amount_g\":200},{\"name\":\"pork broth\",\"amount_g\":350},{\"name\":\"pork belly\",\"amount_g\":80},{\"name\":\"egg\",\"amount_g\":50},{\"name\":\"seaweed\",\"amount_g\":5},{\"name\":\"green onion\",\"amount_g\":10}]}]}\nCurry meal → {\"dishes\":[{\"name\":\"chicken curry\",\"ingredients\":[{\"name\":\"chicken\",\"amount_g\":150},{\"name\":\"coconut milk\",\"amount_g\":100},{\"name\":\"onion\",\"amount_g\":40},{\"name\":\"oil\",\"amount_g\":15},{\"name\":\"spices\",\"amount_g\":5}]},{\"name\":\"steamed rice\",\"ingredients\":[{\"name\":\"rice\",\"amount_g\":200}]},{\"name\":\"naan bread\",\"ingredients\":[{\"name\":\"naan\",\"amount_g\":80},{\"name\":\"butter\",\"amount_g\":10}]}]}\n\nTypical weights: rice/noodles ~200g, meat ~120g, broth ~300g, vegetables ~80g, sauce ~30g, oil ~10g.\n\nLook at this food photo. Identify each dish and list ingredients with gram estimates. Return only valid JSON."
+}

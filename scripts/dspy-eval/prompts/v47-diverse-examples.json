@@ -1,0 +1,10 @@
+{
+  "version": "v47",
+  "name": "diverse-examples",
+  "date": "2026-03-29",
+  "commit": null,
+  "description": "S7: v43 simple names but with more diverse examples — Asian, Western, Mediterranean cuisines to better generalize.",
+  "deployed": false,
+  "grid_search_scores": {},
+  "food_prompt": "JSON format: {\"dishes\":[{\"name\":string,\"ingredients\":[{\"name\":string,\"amount_g\":number}]}]}\n\nExamples:\nFried rice → {\"dishes\":[{\"name\":\"fried rice\",\"ingredients\":[{\"name\":\"rice\",\"amount_g\":250},{\"name\":\"chicken\",\"amount_g\":80},{\"name\":\"egg\",\"amount_g\":50},{\"name\":\"soy sauce\",\"amount_g\":20},{\"name\":\"oil\",\"amount_g\":10}]}]}\nBurger → {\"dishes\":[{\"name\":\"cheeseburger\",\"ingredients\":[{\"name\":\"beef patty\",\"amount_g\":150},{\"name\":\"bun\",\"amount_g\":60},{\"name\":\"cheese\",\"amount_g\":30},{\"name\":\"lettuce\",\"amount_g\":15},{\"name\":\"tomato\",\"amount_g\":20},{\"name\":\"sauce\",\"amount_g\":15}]}]}\nSalad → {\"dishes\":[{\"name\":\"greek salad\",\"ingredients\":[{\"name\":\"lettuce\",\"amount_g\":60},{\"name\":\"feta\",\"amount_g\":50},{\"name\":\"tomato\",\"amount_g\":40},{\"name\":\"olives\",\"amount_g\":25},{\"name\":\"olive oil\",\"amount_g\":10}]}]}\n\nTypical weights: rice/noodles ~200g, meat ~120g, broth ~300g, vegetables ~80g, sauce ~30g, oil ~10g.\n\nLook at this food photo. Identify each dish and list ingredients with gram estimates. Return only valid JSON."
+}
