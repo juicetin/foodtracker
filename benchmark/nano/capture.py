@@ -128,6 +128,94 @@ def interrupted(root, meta):
     return paths
 
 
+BATCHES = {
+    'p1': ('picture', '001 002 003 004'),
+    'p2': ('picture', '005 006 007 008'),
+    'p3': ('picture', '009 028 030'),
+    'n1': ('picture_name', '001 002 003 005 006'),
+    'n2': ('picture_name', '007 008 009 010 011'),
+    'n3': ('picture_name', '012 013 014 015 016'),
+    'n4': ('picture_name', '017 018 019 020'),
+    'n5': ('picture_name', '021 022 023 025'),
+    'n6': ('picture_name', '026 027 029 030'),
+}
+
+
+def run_name(meta, batch):
+    return 'n5k-recovery-' + meta['implementation_sha'][:12] + '-' + batch
+
+
+def plan(root, meta, directory):
+    old = completed(root, 'n5k-6f758e7a-01')
+    require(all(old[k] == meta[k] for k in ('version', 'device', 'model')), 'changed cohort')
+    orig = series(root, old) / old['run_id']
+    raw = (orig / 'index.json').read_bytes()
+    require(digest(raw) == 'ea23eb49d242494ca79343e6bac45bdf03c465ebb4540fada226b4f9576f0187', 'original changed')
+    index = json.loads(raw)
+    prior = interrupted(root, meta)
+    frozen = orig / 'picture.freeze.json'
+    require(digest(frozen.read_bytes()) == index[frozen.name], 'original freeze changed')
+    photos = json.loads(frozen.read_bytes())
+    require(set(photos) == set(PINS), 'missing exposure history')
+    for key, sha in photos.items():
+        path = prior.get(key, orig / (key + '-picture.json'))
+        require(digest(path.read_bytes()) == sha, 'original photo evidence changed')
+    published = (root / 'dashboard/nano' / (old['run_id'] + '.json')).read_bytes()
+    require(digest(published) == 'fa197226967da104c90987ff025585d94edc2247de73eae13612c37ba52ee60e', 'published rows changed')
+    scored = {(r['condition'], r['id']) for r in json.loads(published)['rows']}
+    missing = [(mode, key) for mode, keys in BATCHES.values() for key in keys.split()]
+    require(len(missing) == len(set(missing)) == 38 and not scored.intersection(missing)
+            and len(scored) == 22, 'duplicate or scored case')
+    save(directory / 'history.json', dict(original=old['run_id'], original_index=digest(raw),
+        interrupted='n5k-0c3e03f9-01', earlier_background_failure='n5k-2971e153-01',
+        prior_named_attempts=list(PINS), original_freeze=index[frozen.name]))
+    recovered = {}
+    for batch, (mode, keys) in BATCHES.items():
+        run = run_name(meta, batch)
+        if meta['run_id'] == run:
+            return mode, keys.split(), recovered
+        earlier = completed(root, run)
+        require(all(earlier[k] == meta[k] for k in ('version','device','model','implementation_sha','apk_sha256','config')),
+                'recovery identity changed')
+        folder = series(root, earlier) / run
+        files = json.loads((folder / 'index.json').read_bytes())
+        require('stop.json' not in files, 'prior batch stopped')
+        for key in keys.split():
+            file = folder / f'{key}-{mode}.json'
+            require(digest(file.read_bytes()) == files[file.name], 'batch evidence changed')
+            if mode == 'picture':
+                recovered[key] = dict(run=run, sha256=files[file.name])
+    raise RuntimeError('unregistered recovery batch')
+
+
+def pause(seconds):
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        foreground()
+        time.sleep(max(0, min(2, deadline - time.monotonic())))
+    foreground()
+
+
+def measure(directory, key, image, job, prompt):
+    for attempt in (1, 2):
+        out = infer(image, job)
+        save(directory / f'attempt-{key}-{attempt}.json',
+             dict(utc=datetime.now(timezone.utc).isoformat(), output=out))
+        foreground()
+        require(out.get('id') == key and out.get('sha256') == job['sha256']
+                and out.get('model') == job['model'] and out.get('prompt_sha256') == digest(prompt),
+                'device input or model mismatch')
+        require(out.get('foreground_before') and out.get('foreground_after')
+                and not out['focus_lost'], 'foreground lost')
+        if out.get('code') != 9 or attempt == 2:
+            return out
+        delay = max(60, out['retry_delay_ms'] / 1000 + 1)
+        if delay > 180:
+            return out
+        print(key, 'BUSY, waiting', delay, 'seconds before sole retry', flush=True)
+        pause(delay)
+
+
 def main():
     os.umask(0o077)
     receipt = Path(os.environ['BENCHMARK_RUN_RECEIPT'])
@@ -150,25 +238,24 @@ def main():
     save(directory / 'identity.json', dict(receipt_sha256=digest(receipt.read_bytes()),
         git=meta['implementation_sha'], config=meta['config'], apk=meta['apk_sha256'],
         aicore=adb('shell', 'dumpsys package com.google.android.aicore | grep versionName').decode().splitlines()[0].strip()))
-    previous = interrupted(root, meta)
-    records = {k: digest(p.read_bytes()) for k, p in previous.items()}
-    save(directory / 'predecessor.json', {k: str(p.relative_to(root)) for k,p in previous.items()})
+    require(os.environ['ANDROID_SERIAL'] == '48181FDAP00A1U', 'wrong Pixel')
+    mode, keys, recovered = plan(root, meta, directory)
     names = None
-    for condition in ('picture', 'picture_name'):
+    for condition in (mode,):
         if condition == 'picture_name':
-            require(set(records) == set(PINS), 'photo evidence incomplete')
-            save(directory / 'picture.freeze.json', records)
-            require(all(digest(previous.get(key, directory / (key + '-picture.json')).read_bytes()) == sha
-                        for key, sha in records.items()), 'freeze changed')
+            require(len(recovered) == 11, 'photo recovery incomplete')
+            seal = series(root, meta) / run_name(meta, 'p3') / 'picture.freeze.json'
+            require(json.loads(seal.read_bytes()) == recovered, 'recovery freeze changed')
+            save(directory / 'freeze-link.json', dict(sha256=digest(seal.read_bytes())))
             native = (root / 'external/labels/nutrition5k.json').read_bytes()
             require(digest(native) == '44d58718010295f2928cd1bba5cbdfeff954262fa2e19c6ffe9e7e80ce9afc38',
                     'native labels changed')
             names = json.loads(native)
             require(set(names) == set(PINS) and all(isinstance(n, str) and n.strip() for n in names.values()),
                     'native names incomplete')
-        for key, sha in sorted(PINS.items()):
-            if condition == 'picture' and key in previous:
-                continue
+        for key in keys:
+            sha = PINS[key]
+            pause(15)
             image = (root.parent / 'open-data-research/pilot/images' / (key + '.png')).read_bytes()
             require(digest(image) == sha, 'photo identity mismatch')
             prompt = (SRC / 'src/main/assets/prompt.txt').read_bytes()
@@ -181,13 +268,12 @@ def main():
                           utc=datetime.now(timezone.utc).isoformat(), items=[], values=dict.fromkeys(FIELDS))
             path = directory / f'{key}-{condition}.json'
             try:
-                out = infer(image, job)
+                out = measure(directory, key, image, job, prompt)
                 result['device_output'] = out
-                require(out.get('id') == key and out.get('sha256') == sha
-                        and out.get('model') == meta['model'] and out.get('prompt_sha256') == digest(prompt),
-                        'device input or model mismatch')
                 if 'error' in out:
                     result['failure'] = 'device inference failed'
+                elif out['finish'] != '0':
+                    result['failure'] = 'MAX_TOKENS' if out['finish'] == '1' else 'non-STOP finish'
                 else:
                     try:
                         result['items'], result['values'] = normalize(out['raw'])
@@ -200,13 +286,15 @@ def main():
                 raise
             finally:
                 save(path, result)
-            if condition == 'picture':
-                records[key] = digest(path.read_bytes())
             print(key, condition, out.get('latency_ms'), result.get('failure', 'captured'), flush=True)
-            require('ErrorCode 30' not in out.get('error', ''), 'AICore blocked background use')
             foreground()
-            if key == '001' and condition == 'picture':
-                require('failure' not in result, 'first plate failed; evidence retained')
+            if 'error' in out:
+                save(directory / 'stop.json', dict(id=key, reason=out['error'], retry_ms=out.get('retry_delay_ms')))
+                break
+            if condition == 'picture':
+                recovered[key] = dict(run=meta['run_id'], sha256=digest(path.read_bytes()))
+        if condition == 'picture' and len(recovered) == 11:
+            save(directory / 'picture.freeze.json', recovered)
     save(directory / 'index.json', {p.name: digest(p.read_bytes()) for p in directory.glob('*.json')})
 
 

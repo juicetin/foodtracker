@@ -39,7 +39,7 @@ def main(root, run):
         path = Path(tmp) / 'run'
         save(path, dict(meta, rows=rows))
         os.rename(path, target)
-    print(len(rows), 'rows,', 60-len(rows), 'missing')
+    print(len(rows), 'verified rows in', run)
 
 
 if __name__ == '__main__':

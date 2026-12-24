@@ -5,6 +5,7 @@
   "settings": [
     "benchmark/nano/build.sh",
     "benchmark/nano/capture.py",
+    "benchmark/nano/recover.py",
     "benchmark/nano/publish.py",
     "benchmark/nano/pilot.json",
     "benchmark/nano/build.gradle",

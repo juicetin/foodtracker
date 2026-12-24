@@ -8,6 +8,7 @@ import android.os.SystemClock
 import android.view.WindowManager
 import android.widget.TextView
 import com.google.mlkit.genai.common.FeatureStatus
+import com.google.mlkit.genai.common.GenAiException
 import com.google.mlkit.genai.prompt.*
 import kotlinx.coroutines.*
 import org.json.JSONObject
@@ -16,6 +17,12 @@ import java.security.MessageDigest
 
 class Baseline : Activity() {
     private val scope = MainScope()
+    private var focusLost = false
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) focusLost = true
+    }
 
     override fun onDestroy() {
         scope.cancel()
@@ -81,10 +88,15 @@ class Baseline : Activity() {
                             topK = 10
                             maxOutputTokens = 256
                         }
-                        check(hasWindowFocus()) { "Lost foreground before inference" }
+                        out.put("foreground_before", hasWindowFocus())
+                        check(hasWindowFocus() && !focusLost) { "Lost foreground before inference" }
                         val sent = SystemClock.elapsedRealtime()
-                        val candidate = model.generateContent(request).candidates.firstOrNull()
-                        out.put("latency_ms", SystemClock.elapsedRealtime() - sent)
+                        val candidate = try {
+                            model.generateContent(request).candidates.firstOrNull()
+                        } finally {
+                            out.put("latency_ms", SystemClock.elapsedRealtime() - sent)
+                            out.put("foreground_after", hasWindowFocus())
+                        }
                         out.put("finish", candidate?.finishReason.toString())
                         out.put("raw", candidate?.text.orEmpty())
                     } finally {
@@ -93,7 +105,12 @@ class Baseline : Activity() {
                 }
             } catch (e: Exception) {
                 out.put("error", e.toString())
+                if (e is GenAiException) {
+                    out.put("code", e.errorCode)
+                    out.put("retry_delay_ms", e.retryDelay.toMillis())
+                }
             }
+            out.put("focus_lost", focusLost)
             out.put("elapsed_ms", SystemClock.elapsedRealtime() - start)
             val temp = File(dir, "output.tmp")
             temp.writeText(out.toString())
