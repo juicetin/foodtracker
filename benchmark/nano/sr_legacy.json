@@ -1,0 +1,20 @@
+{
+  "source": "USDA Agricultural Research Service, FoodData Central, SR Legacy, April 2018",
+  "url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+  "license": "CC0-1.0",
+  "license_source": "https://fdc.nal.usda.gov/api-guide",
+  "sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0",
+  "prefix": "FoodData_Central_sr_legacy_food_csv_2018-04/",
+  "members": {
+    "food.csv": "de8b0390058db4f102368c9fbdfde144790b480ff4cb0507c0e060ef99805dee",
+    "food_nutrient.csv": "6d07e6fc062b09750c4d95112be5a5cdb56a2346efcfd0c96b7a7d705812d4bd",
+    "food_nutrient_derivation.csv": "f2b18b55d77bd7e7421de59d8a519c0edfb70fea6e064231983fd991e318a99d",
+    "nutrient.csv": "466ab9d011094cc1ad8d939b246693988b56817c42d0e40a98820723695c6084"
+  },
+  "inventory_sha256": "d1f9708d7f2857479038b29486b27b1c241b212e735318c8880915141e8df717",
+  "foods": 7793,
+  "observations": 644125,
+  "basis_grams": 100,
+  "units": {"G": "g", "MG": "mg", "UG": "µg", "IU": "IU", "KCAL": "kcal", "kJ": "kJ"},
+  "fields": {"Calories": 1008, "Protein": 1003, "Fat": 1004, "Carbs": 1005, "Fiber": 1079}
+}
