@@ -16,6 +16,7 @@ import com.google.mlkit.genai.prompt.TextPart
 import com.google.mlkit.genai.prompt.generateContentRequest
 import com.google.mlkit.genai.prompt.generateTypedContentRequest
 import com.google.mlkit.genai.prompt.generationConfig
+import com.google.mlkit.genai.prompt.modelConfig
 import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -42,7 +43,7 @@ class GeminiNanoModule : Module() {
         },
     )
 
-    private fun preferredModel(): com.google.mlkit.genai.prompt.GenerativeModel {
+    private suspend fun preferredModel(): com.google.mlkit.genai.prompt.GenerativeModel {
         return try {
             if (previewModel.checkStatus() == FeatureStatus.AVAILABLE) previewModel else stableModel
         } catch (e: Exception) {
@@ -223,7 +224,7 @@ class GeminiNanoModule : Module() {
          *  "baseModel":..., "tokenLimit":...}
          */
         AsyncFunction("getModelInfo") Coroutine { ->
-            fun statusOf(m: com.google.mlkit.genai.prompt.GenerativeModel): String = try {
+            suspend fun statusOf(m: com.google.mlkit.genai.prompt.GenerativeModel): String = try {
                 when (m.checkStatus()) {
                     FeatureStatus.AVAILABLE    -> "\"available\""
                     FeatureStatus.DOWNLOADING  -> "\"downloading\""
@@ -234,8 +235,8 @@ class GeminiNanoModule : Module() {
                 "\"unavailable\""
             }
             val sb = StringBuilder("{")
-            sb.append("\"previewStatus\":").append(status(previewModel))
-            sb.append(",\"stableStatus\":").append(status(stableModel))
+            sb.append("\"previewStatus\":").append(statusOf(previewModel))
+            sb.append(",\"stableStatus\":").append(statusOf(stableModel))
             val structured = try {
                 preferredModel().isStructuredOutputFeatureAvailable()
             } catch (e: Exception) {

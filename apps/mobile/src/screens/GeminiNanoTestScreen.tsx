@@ -24,7 +24,7 @@ import type { ThemeColors } from '../theme/colors';
 type TestState = 'idle' | 'running' | 'done' | 'error';
 
 export default function GeminiNanoTestScreen() {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const [availability, setAvailability] = useState<AvailabilityStatus | null>(null);
@@ -52,11 +52,11 @@ export default function GeminiNanoTestScreen() {
   };
 
   const availabilityColor: Record<AvailabilityStatus, string> = {
-    available: '#2e7d32',
-    downloading: '#e65100',
-    downloadable: '#f57c00',
-    unavailable: '#c62828',
-    needs_update: '#c62828',
+    available: isDark ? '#86efac' : '#2e7d32',
+    downloading: isDark ? '#fcd34d' : '#92400e',
+    downloadable: isDark ? '#fcd34d' : '#92400e',
+    unavailable: isDark ? '#fecaca' : '#c62828',
+    needs_update: isDark ? '#fecaca' : '#c62828',
   };
 
   async function triggerDownload() {
@@ -242,8 +242,8 @@ export default function GeminiNanoTestScreen() {
         <Text style={styles.promptLabel}>Basic Prompt:</Text>
         <Text style={styles.promptText}>{FOOD_PROMPT}</Text>
       </View>
-      <View style={[styles.promptBox, { marginTop: 8, backgroundColor: '#e3f2fd' }]}>
-        <Text style={[styles.promptLabel, { color: '#1565c0' }]}>Weighted Ingredients Prompt:</Text>
+      <View style={[styles.promptBox, { backgroundColor: colors.accentTint.blue }]}>
+        <Text style={styles.promptLabel}>Weighted Ingredients Prompt:</Text>
         <Text style={styles.promptText}>{SPIKE_NUTRITION_PROMPT}</Text>
       </View>
     </ScrollView>
@@ -254,38 +254,38 @@ function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background.elevated },
   content: { padding: 20, paddingBottom: 60 },
-  heading: { fontSize: 22, fontWeight: 'bold', marginBottom: 4 },
-  subheading: { fontSize: 13, color: '#888', marginBottom: 20 },
+  heading: { fontSize: 22, fontWeight: 'bold', color: colors.text.primary, marginBottom: 4 },
+  subheading: { fontSize: 13, color: colors.text.secondary, marginBottom: 20 },
   statusRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
   label: { fontSize: 15, color: colors.text.primary },
   statusText: { fontSize: 15, fontWeight: '600' },
   buttonRow: { flexDirection: 'row', gap: 12, marginBottom: 12 },
   button: {
     flex: 1,
-    backgroundColor: '#1976d2',
+    backgroundColor: '#1565c0',
     padding: 12,
     borderRadius: 8,
     alignItems: 'center',
   },
-  buttonText: { color: colors.text.inverse, fontWeight: '600' },
-  photoUri: { fontSize: 12, color: '#666', marginBottom: 12 },
+  buttonText: { color: '#fff', fontWeight: '600' },
+  photoUri: { fontSize: 12, color: colors.text.secondary, marginBottom: 12 },
   runButton: {
-    backgroundColor: '#388e3c',
+    backgroundColor: '#2e7d32',
     padding: 14,
     borderRadius: 8,
     alignItems: 'center',
     marginBottom: 8,
   },
-  runButtonDisabled: { backgroundColor: '#aaa' },
+  runButtonDisabled: { backgroundColor: '#64748b' },
   downloadButton: {
-    backgroundColor: '#f57c00',
+    backgroundColor: '#b45309',
     padding: 14,
     borderRadius: 8,
     alignItems: 'center',
     marginBottom: 16,
   },
-  runButtonText: { color: colors.text.inverse, fontWeight: '700', fontSize: 16 },
-  timing: { textAlign: 'center', color: '#555', fontSize: 13, marginBottom: 12 },
+  runButtonText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  timing: { textAlign: 'center', color: colors.text.secondary, fontSize: 13, marginBottom: 12 },
   errorBox: {
     backgroundColor: '#ffebee',
     padding: 12,
@@ -294,20 +294,20 @@ function createStyles(colors: ThemeColors) {
   },
   errorText: { color: '#c62828', fontFamily: 'monospace' },
   outputBox: {
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background.surface,
     padding: 12,
     borderRadius: 8,
     marginBottom: 16,
   },
   outputLabel: { fontWeight: '600', marginBottom: 6, color: colors.text.primary },
-  outputText: { fontFamily: 'monospace', fontSize: 13, color: '#1a1a1a' },
+  outputText: { fontFamily: 'monospace', fontSize: 13, color: colors.text.primary },
   promptBox: {
-    backgroundColor: '#e8f5e9',
+    backgroundColor: colors.accentTint.green,
     padding: 12,
     borderRadius: 8,
     marginTop: 8,
   },
-  promptLabel: { fontWeight: '600', marginBottom: 4, color: '#2e7d32' },
-  promptText: { fontSize: 12, color: colors.text.primary, lineHeight: 18 },
+  promptLabel: { fontWeight: '700', marginBottom: 6, color: colors.text.primary },
+  promptText: { fontSize: 14, color: colors.text.primary, lineHeight: 21 },
 });
 }

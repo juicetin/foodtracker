@@ -8,6 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { RootNavigator } from './src/navigation';
 import { usePreferencesStore } from './src/store/usePreferencesStore';
+import { useGalleryScanStore } from './src/store/useGalleryScanStore';
 import { triggerForegroundDrain } from './src/services/gallery/galleryScanScheduler';
 import { ThemeProvider, useTheme } from './src/theme/ThemeProvider';
 
@@ -20,7 +21,8 @@ function AppContent() {
   const appState = useRef(AppState.currentState);
   useEffect(() => {
     const sub = AppState.addEventListener('change', (nextState) => {
-      if (appState.current.match(/inactive|background/) && nextState === 'active') {
+      if (appState.current.match(/inactive|background/) && nextState === 'active'
+          && useGalleryScanStore.getState().scanEnabled) {
         // Fire-and-forget: drain queue silently in background
         triggerForegroundDrain().catch(() => {
           // Silent -- gallery drain is opportunistic

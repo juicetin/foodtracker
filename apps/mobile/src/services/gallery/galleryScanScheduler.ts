@@ -59,8 +59,8 @@ export async function unregisterGalleryScan(): Promise<void> {
 export async function triggerForegroundDrain(
   onProgress?: (done: number, total: number) => void,
 ): Promise<{ classified: number; foodPhotos: number; mealGroups: number; entriesCreated: number }> {
-  // Request media library permission if not yet granted
-  const { status } = await MediaLibrary.requestPermissionsAsync();
+  // App resume must never prompt. Only the Gallery Scan screen requests access.
+  const { status } = await MediaLibrary.getPermissionsAsync(false, ['photo']);
   if (status !== 'granted') {
     throw new Error('Media library permission not granted');
   }

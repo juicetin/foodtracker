@@ -29,9 +29,13 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.jtingexpo.mobile",
       "minSdkVersion": 26,
+      "blockedPermissions": [
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.RECORD_AUDIO"
+      ],
       "permissions": [
         "android.permission.CAMERA",
-        "android.permission.RECORD_AUDIO",
         "android.permission.READ_MEDIA_IMAGES",
         "android.permission.ACCESS_MEDIA_LOCATION",
         "android.permission.health.READ_WEIGHT"
@@ -50,10 +54,14 @@
         }
       ],
       "expo-asset",
+      ["expo-media-library", { "granularPermissions": ["photo"] }],
+      ["expo-image-picker", { "microphonePermission": false }],
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow Tastimate to use the camera for scanning food and barcodes."
+          "cameraPermission": "Allow Tastimate to use the camera for scanning food and barcodes.",
+          "recordAudioAndroid": false,
+          "microphonePermission": false
         }
       ],
       [
@@ -72,6 +80,7 @@
         "iosUrlScheme": "com.googleusercontent.apps.placeholder"
       }],
       "react-native-cloud-storage",
+      "./plugins/withGeminiNano",
       ["./plugins/withAiPack", {
         "packs": [{ "name": "ml-models", "deliveryType": "fast-follow" }]
       }]

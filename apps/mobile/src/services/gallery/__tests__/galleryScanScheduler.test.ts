@@ -18,6 +18,7 @@ jest.mock('expo-background-task', () => ({
 }));
 
 jest.mock('expo-media-library', () => ({
+  getPermissionsAsync: jest.fn(),
   requestPermissionsAsync: jest.fn(),
 }));
 
@@ -49,7 +50,7 @@ import { drainScanQueue } from '../foodClassifier';
 const mockDefineTask = TaskManager.defineTask as jest.Mock;
 const mockRegisterTaskAsync = BackgroundTask.registerTaskAsync as jest.Mock;
 const mockUnregisterTaskAsync = BackgroundTask.unregisterTaskAsync as jest.Mock;
-const mockRequestPermissionsAsync = MediaLibrary.requestPermissionsAsync as jest.Mock;
+const mockGetPermissionsAsync = MediaLibrary.getPermissionsAsync as jest.Mock;
 const mockDiscoverNewPhotos = discoverNewPhotos as jest.Mock;
 const mockDrainScanQueue = drainScanQueue as jest.Mock;
 
@@ -66,11 +67,11 @@ beforeEach(() => {
   // Clear call history but don't reset implementations
   mockRegisterTaskAsync.mockClear();
   mockUnregisterTaskAsync.mockClear();
-  mockRequestPermissionsAsync.mockClear();
+  mockGetPermissionsAsync.mockClear();
   mockDiscoverNewPhotos.mockClear();
   mockDrainScanQueue.mockClear();
 
-  mockRequestPermissionsAsync.mockResolvedValue({ status: 'granted' });
+  mockGetPermissionsAsync.mockResolvedValue({ status: 'granted' });
   mockDiscoverNewPhotos.mockResolvedValue(5);
   mockDrainScanQueue.mockResolvedValue({ classified: 5, foodPhotos: 2, mealGroups: 1 });
 });
@@ -121,22 +122,24 @@ describe('galleryScanScheduler', () => {
     expect(mockUnregisterTaskAsync).toHaveBeenCalledWith('TASTIMATE_GALLERY_SCAN');
   });
 
-  test('triggerForegroundDrain requests permission then discovers and drains', async () => {
+  test('foreground drain checks only photo access without prompting', async () => {
     const onProgress = jest.fn();
     const result = await triggerForegroundDrain(onProgress);
 
-    expect(mockRequestPermissionsAsync).toHaveBeenCalled();
+    expect(mockGetPermissionsAsync).toHaveBeenCalledWith(false, ['photo']);
+    expect(MediaLibrary.requestPermissionsAsync).not.toHaveBeenCalled();
     expect(mockDiscoverNewPhotos).toHaveBeenCalled();
     expect(mockDrainScanQueue).toHaveBeenCalledWith({ onProgress });
     expect(result).toEqual({ classified: 5, foodPhotos: 2, mealGroups: 1 });
   });
 
   test('triggerForegroundDrain throws if permission denied', async () => {
-    mockRequestPermissionsAsync.mockResolvedValueOnce({ status: 'denied' });
+    mockGetPermissionsAsync.mockResolvedValueOnce({ status: 'denied' });
 
     await expect(triggerForegroundDrain()).rejects.toThrow(
       'Media library permission not granted',
     );
+    expect(MediaLibrary.requestPermissionsAsync).not.toHaveBeenCalled();
     expect(mockDiscoverNewPhotos).not.toHaveBeenCalled();
     expect(mockDrainScanQueue).not.toHaveBeenCalled();
   });

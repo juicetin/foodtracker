@@ -37,13 +37,13 @@ export default function GalleryScanScreen() {
   const [permissionStatus, setPermissionStatus] = useState<string | null>(null);
 
   useEffect(() => {
-    MediaLibrary.getPermissionsAsync().then(({ status }) => {
+    MediaLibrary.getPermissionsAsync(false, ['photo']).then(({ status }) => {
       setPermissionStatus(status);
     });
   }, []);
 
   async function handleGrantPermission() {
-    const { status } = await MediaLibrary.requestPermissionsAsync();
+    const { status } = await MediaLibrary.requestPermissionsAsync(false, ['photo']);
     setPermissionStatus(status);
   }
 
@@ -55,14 +55,15 @@ export default function GalleryScanScreen() {
     setScanEnabled(enabled);
   }
 
-  const needsPermission = permissionStatus !== null && permissionStatus !== 'granted';
+  const needsPermission = permissionStatus !== 'granted';
+  const scanDisabled = isScanning || needsPermission;
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.title}>Gallery Scan</Text>
 
       {/* Permission gate */}
-      {needsPermission && (
+      {permissionStatus !== null && needsPermission && (
         <View style={styles.card}>
           <View style={styles.permissionRow}>
             <Ionicons name="images-outline" size={24} color={colors.accent.amber} />
@@ -143,16 +144,16 @@ export default function GalleryScanScreen() {
 
       {/* Manual scan button */}
       <Pressable
-        style={[styles.scanBtn, isScanning && styles.scanBtnDisabled]}
+        style={[styles.scanBtn, scanDisabled && styles.scanBtnDisabled]}
         onPress={handleScan}
-        disabled={isScanning}
+        disabled={scanDisabled}
       >
         <Ionicons
           name="scan-outline"
           size={20}
-          color={isScanning ? colors.text.tertiary : colors.text.inverse}
+          color={scanDisabled ? colors.text.tertiary : colors.text.inverse}
         />
-        <Text style={[styles.scanBtnText, isScanning && styles.scanBtnTextDisabled]}>
+        <Text style={[styles.scanBtnText, scanDisabled && styles.scanBtnTextDisabled]}>
           {isScanning ? 'Scanning...' : 'Scan Gallery'}
         </Text>
       </Pressable>
@@ -169,6 +170,7 @@ export default function GalleryScanScreen() {
           </View>
           <Switch
             value={scanEnabled}
+            disabled={needsPermission && !scanEnabled}
             onValueChange={handleToggleAutoScan}
             trackColor={{ false: colors.border.default, true: '#C4B5FD' }}
             thumbColor={scanEnabled ? colors.accent.purple : '#F4F3F4'}
