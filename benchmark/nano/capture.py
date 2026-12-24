@@ -141,8 +141,13 @@ BATCHES = {
 }
 
 
+PRE_PAUSE = 'af7ac39ea6fefb612b4e0fbce61c279b2f10c5bb'
+RESUME = ('n4', 'n5', 'n6')
+
+
 def run_name(meta, batch):
-    return 'n5k-recovery-' + meta['implementation_sha'][:12] + '-' + batch
+    sha = meta['implementation_sha'] if batch in RESUME else PRE_PAUSE
+    return 'n5k-recovery-' + sha[:12] + '-' + batch
 
 
 def plan(root, meta, directory):
@@ -170,12 +175,23 @@ def plan(root, meta, directory):
         interrupted='n5k-0c3e03f9-01', earlier_background_failure='n5k-2971e153-01',
         prior_named_attempts=list(PINS), original_freeze=index[frozen.name]))
     recovered = {}
+    previous = completed(root, 'n5k-recovery-af7ac39ea6fe-p3')
+    require(previous['implementation_sha'] == PRE_PAUSE and
+            previous['apk_sha256'] == '1c7ee84e1bd7bb3af7fd6376df504225e98bed33922c9788da656bbc61e51cd3'
+            and all(previous[k] == meta[k] for k in ('version','device','model')), 'wrong frozen pilot')
     for batch, (mode, keys) in BATCHES.items():
         run = run_name(meta, batch)
         if meta['run_id'] == run:
+            require(batch in RESUME, 'only N4-N6 authorized')
+            for publication in (root / 'dashboard/nano').glob('*.json'):
+                rows = json.loads(publication.read_bytes())['rows']
+                require(not any(r['dataset'] == 'Nutrition5k' and r['partition'] == 'pilot'
+                                and r['condition'] == mode and r['id'] in keys.split() for r in rows),
+                        'case already published')
             return mode, keys.split(), recovered
         earlier = completed(root, run)
-        require(all(earlier[k] == meta[k] for k in ('version','device','model','implementation_sha','apk_sha256','config')),
+        expected = meta if batch in RESUME else previous
+        require(all(earlier[k] == expected[k] for k in ('version','device','model','implementation_sha','apk_sha256','config')),
                 'recovery identity changed')
         folder = series(root, earlier) / run
         files = json.loads((folder / 'index.json').read_bytes())
@@ -244,7 +260,10 @@ def main():
     for condition in (mode,):
         if condition == 'picture_name':
             require(len(recovered) == 11, 'photo recovery incomplete')
-            seal = series(root, meta) / run_name(meta, 'p3') / 'picture.freeze.json'
+            prior_run = run_name(meta, 'p3')
+            seal = series(root, completed(root, prior_run)) / prior_run / 'picture.freeze.json'
+            require(digest(seal.read_bytes()) == '1fd432250b1248b044d16801a8fbea59634cd5c1fa35aae6867c999a82587342',
+                    'pre-pause photo freeze changed')
             require(json.loads(seal.read_bytes()) == recovered, 'recovery freeze changed')
             save(directory / 'freeze-link.json', dict(sha256=digest(seal.read_bytes())))
             native = (root / 'external/labels/nutrition5k.json').read_bytes()

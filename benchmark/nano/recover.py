@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 sys.dont_write_bytecode = True
-from capture import BATCHES, SRC, completed, require, run_name, series
+from capture import RESUME, SRC, completed, require, run_name, series
 
 
 def main():
@@ -16,7 +16,7 @@ def main():
     apk = Path('/home/me/media/foodtracker/builds') / ('fixed-' + sha + '.apk')
     python = [sys.executable, '-B']
     for batch in sys.argv[1:]:
-        require(batch in BATCHES, 'unknown batch')
+        require(batch in RESUME, 'only N4-N6 authorized')
         run = run_name(dict(implementation_sha=sha), batch)
         print('Preflight', run, flush=True)
         subprocess.run(python + [root / 'nano_preflight.py', 'run', '--fixed-nutrition5k-pilot',
