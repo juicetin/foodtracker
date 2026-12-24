@@ -1,0 +1,18 @@
+{
+  "config": "nutrition5k-stable-direct-v1",
+  "package": "dev.foodtracker.nanobaseline",
+  "prompts": ["benchmark/nano/src/main/assets/prompt.txt"],
+  "settings": [
+    "benchmark/nano/build.sh",
+    "benchmark/nano/capture.py",
+    "benchmark/nano/publish.py",
+    "benchmark/nano/pilot.json",
+    "benchmark/nano/build.gradle",
+    "benchmark/nano/settings.gradle",
+    "benchmark/nano/gradle.properties",
+    "benchmark/nano/src/main/AndroidManifest.xml",
+    "benchmark/nano/src/main/java/Baseline.kt"
+  ],
+  "build": ["benchmark/nano/build.sh"],
+  "test": ["benchmark/nano/capture.py"]
+}
