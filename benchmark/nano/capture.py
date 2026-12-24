@@ -61,19 +61,27 @@ def adb(*args, data=None):
                                    input=data, timeout=25)
 
 
+def foreground():
+    window = adb('shell', 'dumpsys window | grep mCurrentFocus')
+    require((PACKAGE + '/.Baseline').encode() in window, 'Pixel foreground changed; stop')
+
+
 def infer(image, job):
+    foreground()
     token = secrets.token_hex(16)
     path = 'files/' + token
     adb('shell', 'run-as', PACKAGE, 'mkdir', '-p', path)
     for filename, data in [('image.png', image), ('job.json', json.dumps(job).encode())]:
         adb('shell', '-T', f"run-as {PACKAGE} sh -c 'cat > {path}/{filename}'", data=data)
-    adb('shell', 'am', 'start', '-W', '-S', '-n', PACKAGE + '/.Baseline', '--es', 'job', token)
+    foreground()
+    adb('shell', 'am', 'start', '-W', '-n', PACKAGE + '/.Baseline', '--es', 'job', token)
     output = path + '/output.json'
     deadline = time.monotonic() + 105
     while time.monotonic() < deadline:
         data = adb('shell', '-T', f"run-as {PACKAGE} sh -c 'if test -f {output}; then cat {output}; fi'")
         if data:
             return json.loads(data)
+        foreground()
         time.sleep(0.6)
     raise TimeoutError('no device output within 105 seconds')
 
@@ -161,6 +169,8 @@ def main():
             if condition == 'picture':
                 records[key] = digest(path.read_bytes())
             print(key, condition, out.get('latency_ms'), result.get('failure', 'captured'), flush=True)
+            require('ErrorCode 30' not in out.get('error', ''), 'AICore blocked background use')
+            foreground()
             if key == '001' and condition == 'picture':
                 require('failure' not in result, 'first plate failed; evidence retained')
     save(directory / 'index.json', {p.name: digest(p.read_bytes()) for p in directory.glob('*.json')})

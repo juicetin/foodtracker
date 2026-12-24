@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
   <uses-permission android:name="android.permission.INTERNET" tools:node="remove"/>
   <application android:allowBackup="false" android:label="Foodtracker Nano Baseline">
-    <activity android:name=".Baseline" android:screenOrientation="portrait" android:exported="true"/>
+    <activity android:name=".Baseline" android:noHistory="true" android:screenOrientation="portrait" android:exported="true"/>
   </application>
 </manifest>

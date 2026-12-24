@@ -28,7 +28,11 @@ class Baseline : Activity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         val token = intent.getStringExtra("job")
-        if (token == null || !token.matches(Regex("[a-f0-9]{32}"))) {
+        if (token == null) {
+            setContentView(TextView(this).apply { text = "Foodtracker • Ready for verified pilot" })
+            return
+        }
+        if (!token.matches(Regex("[a-f0-9]{32}"))) {
             finish()
             return
         }
@@ -45,6 +49,11 @@ class Baseline : Activity() {
             val start = SystemClock.elapsedRealtime()
             try {
                 withTimeout(90000) {
+                    withTimeout(10000) {
+                        while (!hasWindowFocus()) delay(100)
+                        delay(500)
+                        check(hasWindowFocus()) { "Lost foreground before model initialization" }
+                    }
                     val job = JSONObject(File(dir, "job.json").readText())
                     val image = File(dir, "image.png").readBytes()
                     val hash = digest(image)
@@ -72,6 +81,7 @@ class Baseline : Activity() {
                             topK = 10
                             maxOutputTokens = 256
                         }
+                        check(hasWindowFocus()) { "Lost foreground before inference" }
                         val sent = SystemClock.elapsedRealtime()
                         val candidate = model.generateContent(request).candidates.firstOrNull()
                         out.put("latency_ms", SystemClock.elapsedRealtime() - sent)
