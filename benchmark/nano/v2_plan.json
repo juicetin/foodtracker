@@ -1,0 +1,38 @@
+{
+  "stage": "v2",
+  "scope": "exploratory public Nutrition5k pilot tuning only",
+  "execution": "offline_replay",
+  "launcher": "explore_nano.py v2",
+  "calculator_commit": "9c3a733bbac4bcce2dd54f3dfb9d28b51335d27e",
+  "calculator_sha256": "eb0bedd47a0c66cc396f97d2e9d9880e6e9ccdcb0d553269871139933cc68b89",
+  "settings_sha256": "1a8f045140248eb91f15b6273e3ee6db33a7efcf751e528a7fcb0f6d7bb79b44",
+  "inventory_sha256": "d1f9708d7f2857479038b29486b27b1c241b212e735318c8880915141e8df717",
+  "database_sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0",
+  "source_index": "v2_sources.json",
+  "source_index_sha256": "38cf5ccc74e43ba224ac8fd57e42a41bb4c2fadac09c953604f8649652bd9a78",
+  "images_manifest_sha256": "be5b424d833b0a9cb76b3b8e115f91fa47963aaac9a44d499b607f3f43ecb155",
+  "snapshot": 20,
+  "source_runs": 10,
+  "source_items": 263,
+  "source_rows": 55,
+  "absent": {"picture": ["009"], "picture_name": ["006", "008", "013", "016"]},
+  "lookup": {
+    "key": "unique complete casefolded USDA description, including preparation",
+    "aliases": {},
+    "inputs": ["verbatim V1 item name", "original V1 edible grams"],
+    "order": "preserve every item in original order, including duplicates",
+    "ambiguity": "unresolved; never rank, infer preparation or substitute",
+    "mass": "preserve strictly positive finite grams; otherwise missing",
+    "calculation": "decimal per-100g amount times grams divided by 100; no display rounding before sum",
+    "missing": "unknown mass or food invalidates all meal totals; absent nutrient invalidates only that nutrient; keep explicit source zeros"
+  },
+  "comparison": {
+    "parent": "same V1 dashboard result ID, SHA, run, condition, item evidence and reference digest",
+    "strata": ["V1 implementation SHA", "V1 run ID", "condition"],
+    "fields": {"Calories": 1008, "Protein": 1003, "Fat": 1004, "Carbs": 1005},
+    "domain": "paired intersection separately for each nutrient, including matched IDs and count; empty intersection yields no statistic",
+    "delta": "V2 minus V1 mean absolute error and signed bias (estimate minus reference)",
+    "coverage": "include every attempted row, missing reasons, item and valid-gram coverage, fully resolved meals and per-field missing counts",
+    "restrictions": "no cross-run label effect, validation, selection, readiness or final claims"
+  }
+}

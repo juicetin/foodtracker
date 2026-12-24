@@ -33,15 +33,17 @@ by `grams / 100` and retain decimal precision until output formatting.
 
 ## Handoff
 
-This is a library and source inventory only. No candidate is registered here.
-The fixed V1 exception does not apply. Before first use, the independent public
-gate and mandatory launcher must authorize the work. Include the calculator,
-pins, inventory and any wrapper in the tracked inputs; commit and push before
-build or test. The synthetic checks require no model, food records or device.
-The current launcher requires an installed APK even for a run, so offline
-checks and replay need a sanctioned launch path; never launch a dummy app.
+The exploratory tuning authorization is separate from the independent public
+gate and V1 exception. Follow the benchmark host's `OPERATIONS.md`. Only its
+`explore_nano.py v2` may launch the offline replay. It invokes the pinned
+`sr_legacy.py` directly; no device or independent replay command. The companion
+`usda_lookup.py` illustrates the item audit and is not a second scoring path.
+`v2_sources.json` records evidence identities, not food names or targets.
+Payload digests cover the exact UTF-8 `nano_rows.payload` strings. The host
+verifies and supplies original records; `v2_plan.json` pins comparison rules.
+Do not launch from the source index alone. Commit and push before build or test.
 
-Keep V1 receipts immutable. Work in order V2, V3, V4 only after authorization.
+Keep V1 receipts immutable. Require publication of each stage before the next.
 For replay retain the original run ID, full implementation SHA, raw record
 digest, exact item names and masses, and independent calculator commit, source
 digest, FDC IDs, units and missingness. Preserve original exposure and split
