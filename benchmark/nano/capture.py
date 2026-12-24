@@ -63,7 +63,8 @@ def adb(*args, data=None):
 
 def foreground():
     window = adb('shell', 'dumpsys window | grep mCurrentFocus')
-    require((PACKAGE + '/.Baseline').encode() in window, 'Pixel foreground changed; stop')
+    require(any((PACKAGE + '/' + cls + '.Baseline}').encode() in window
+                for cls in ('', PACKAGE)), 'Pixel foreground changed; stop')
 
 
 def infer(image, job):
@@ -74,7 +75,8 @@ def infer(image, job):
     for filename, data in [('image.png', image), ('job.json', json.dumps(job).encode())]:
         adb('shell', '-T', f"run-as {PACKAGE} sh -c 'cat > {path}/{filename}'", data=data)
     foreground()
-    adb('shell', 'am', 'start', '-W', '-n', PACKAGE + '/.Baseline', '--es', 'job', token)
+    adb('shell', 'am', 'start', '-W', '-n', PACKAGE + '/.Baseline',
+        '-d', 'foodtracker-pilot:job/' + token, '--es', 'job', token)
     output = path + '/output.json'
     deadline = time.monotonic() + 105
     while time.monotonic() < deadline:
